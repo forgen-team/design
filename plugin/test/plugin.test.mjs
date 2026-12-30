@@ -425,3 +425,17 @@ test("부품: 탭바와 메뉴는 링크로 쓰든 단추로 쓰든 같은 모�
   const css = readFileSync(join(here, "../assets/components.css"), "utf8");
   for (const c of ["ds-nav", "ds-tabbar"]) { assert.doesNotMatch(css, new RegExp(`\\.${c} a\\b`)); assert.match(css, new RegExp(`\\.${c} > :is\\(a, button\\) \\{[^}]*border: 0;[^}]*font:`)); }
 });
+
+test("고르지 않은 안에 남긴 의견도 1판으로 이어져 눌러 보고 처리할 수 있다", () => {
+  const { root } = project();
+  session.propose(root, input({ screens: undefined, proposals: [{ ...TOFU, screens: { home: "a" } }, { ...STEEL, screens: { home: "a", list: "b" } }] }), html);
+  session.addFeedback(root, { target: "p:steel", screen: "list", path: "main > h1", label: "제목", note: "이 제목이 좋다" });
+  session.choose(root, "tofu");
+  const s = session.load(root);
+  const [f] = s.feedback;
+  assert.equal(f.target, "v:1");
+  assert.ok(s.versions[0].screens.includes(f.screen), "1판에 있는 화면이어야 눌러서 갈 수 있다");
+  assert.equal(f.path, "", "다른 안의 자리를 1판에서 짚으면 엉뚱한 곳이 짚인다");
+  assert.match(f.label, new RegExp(STEEL.name));
+  assert.equal(f.status, "open");
+});
