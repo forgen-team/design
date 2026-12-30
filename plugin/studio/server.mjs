@@ -26,7 +26,14 @@ body{--page:clamp(16px,4vw,40px);margin:0;padding:var(--page);color:var(--foregr
 img,svg{max-width:100%}
 .ds-bleed{margin-inline:calc(-1 * var(--page));padding-inline:var(--page)}
 body>:nth-child(1 of :not(style)).ds-bleed,body>:nth-child(1 of :not(style))>:nth-child(1 of :not(style)).ds-bleed{margin-top:calc(-1 * var(--page))}
-${readFileSync(join(here, "../assets/components.css"), "utf8")}</style></head><body>
+/* 층에 넣어 조각의 <style> 이 늘 이긴다. 조각이 간격을 안 정한 자리는 여기서 띄운다 */
+@layer ds, flow;
+@layer ds{${readFileSync(join(here, "../assets/components.css"), "utf8")}}
+@layer flow{
+body>:not(style)~:not(style){margin-top:var(--gap)}
+body>:not(style)~.ds-heading{margin-top:var(--section-gap)}
+body>.ds-meta+:is(.ds-title,.ds-display),body>:is(.ds-title,.ds-display,.ds-heading)+:is(.ds-body,.ds-meta){margin-top:calc(var(--gap) / 2)}
+}</style></head><body>
 ${screenHtml(root, target, screen)}
 <script src="/inspect.js"></script></body></html>`;
 }
