@@ -41,7 +41,7 @@ README, 화면 코드, 라우트를 읽어 이 제품이 무엇이고 어떤 화
 **화면은 이 제품의 진짜 화면이다.** 가장 자주 하는 일의 화면 하나, 목록이나 상세 하나, 입력이나 빈 상태 하나로 2~3장을 HTML 조각으로 쓴다.
 
 - 실제로 있을 법한 이름·값·길이로 채운다. 긴 이름, 0원, 품절, 지난 날짜도 넣는다. 지어낸 후기나 실적 숫자는 넣지 않는다
-- 부품은 `ds-` 클래스를 쓴다: `ds-btn(-primary·-outline·-ghost·-danger·-sm·-lg·-block)`, `ds-field`·`ds-label`·`ds-input`·`ds-hint`·`ds-error`, `ds-check`, `ds-switch`, `ds-box(-raised)`, `ds-list`·`ds-row`·`ds-row-main`·`ds-row-title`, `ds-badge(-brand·-success·-warning·-danger)`, `ds-tabs`·`ds-tab`, `ds-segment`, `ds-table`, `ds-nav`, `ds-tabbar`, `ds-dialog`, `ds-menu`, `ds-notice`, `ds-progress`, `ds-empty`, `ds-skeleton`, `ds-link`. 글자는 `ds-display`·`ds-title`·`ds-heading`·`ds-body`·`ds-meta`·`ds-num`·`ds-reading`
+- 부품은 `ds-` 클래스를 쓴다: `ds-btn(-primary·-outline·-ghost·-danger·-sm·-lg·-block)`, `ds-field`·`ds-label`·`ds-input`·`ds-hint`·`ds-error`, `ds-check`, `ds-switch`, `ds-box(-raised)`, `ds-list`·`ds-row`·`ds-row-main`·`ds-row-title`, `ds-badge(-brand·-success·-warning·-danger)`, `ds-tabs`·`ds-tab`, `ds-segment`, `ds-table`, `ds-nav`, `ds-tabbar`, `ds-dialog`, `ds-menu`, `ds-notice`, `ds-progress`, `ds-empty`, `ds-skeleton`, `ds-link`. 안의 것들을 고르게 띄우는 묶음은 `ds-stack`. 글자는 `ds-display`·`ds-title`·`ds-heading`·`ds-body`·`ds-meta`·`ds-num`·`ds-reading`
 - 상태가 있는 부품은 이렇게 쓴다
 
 ```html
@@ -57,6 +57,7 @@ README, 화면 코드, 라우트를 읽어 이 제품이 무엇이고 어떤 화
 
 - 화면 이름은 시안 위에 그대로 보이니 사용자가 쓰는 말로 짓는다("홈", "예약하기")
 - 가장자리 여백(`--page`)은 이미 들어 있다. 끝까지 닿아야 하는 띠에는 `ds-bleed` 를 붙인다
+- 조각 맨 바깥에 놓은 것들은 저절로 띄워진다. 묶음(상자, 카드, 구역) 안은 저절로 띄워지지 않으니 `ds-stack` 을 함께 붙이거나 `gap` 을 준다: `<div class="ds-box ds-stack">`. 제목·라벨·입력 칸·단추가 서로 붙은 곳이 없어야 한다
 - 배치는 조각 안의 `<style>` 로 쓴다. 글꼴은 `var(--font-title)`·`var(--font-body)`·`var(--font-code)`, 상자 테두리는 `border: var(--box-border)`(색이 아니라 테두리 한 벌이다). 색·모서리·간격·그림자는 `var(--primary)`, `var(--radius-container)`, `var(--gap)`, `var(--section-gap)` 처럼 변수만 쓴다. 폭에 따라 바뀌는 것은 `@container (max-width: 640px)` 로 쓴다
 - 스크립트는 돌지 않는다. 사진 자리는 실제 사진이 있으면 쓰고, 없으면 그 물건을 SVG 로 단순하게 그리거나 자리를 비운다
 - 안마다 배치도 달라야 한다. 색만 바꾼 같은 화면은 다른 안이 아니다. 안마다 다른 화면 파일은 그 안의 `screens` 에 적는다. 모든 안이 자기 `screens` 를 가지면 맨 위의 `screens` 는 빼도 된다

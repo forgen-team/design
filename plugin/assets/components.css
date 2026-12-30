@@ -6,6 +6,9 @@
 .ds-body { font-size: var(--size-base); line-height: 1.6; margin: 0; max-width: 65ch; }
 .ds-reading { font-family: var(--font-reading); font-size: calc(var(--size-base) * 1.0625); line-height: 1.8; }
 .ds-meta { font-size: var(--size-sm); color: var(--muted-foreground); line-height: 1.5; }
+/* 묶음: 안의 것들을 같은 간격으로 쌓는다 */
+.ds-stack { display: grid; align-content: start; gap: var(--gap); }
+.ds-stack > .ds-btn:not(.ds-btn-block) { justify-self: start; }
 .ds-num { font-variant-numeric: tabular-nums; }
 .ds-code { font-family: var(--font-code); font-size: 0.92em; }
 
@@ -32,6 +35,8 @@
 textarea.ds-input { height: auto; min-height: 88px; padding-block: 10px; resize: vertical; }
 .ds-input::placeholder { color: var(--muted-foreground); }
 .ds-input[aria-invalid="true"] { border-color: var(--destructive); }
+.ds-check, .ds-switch { flex: none; }
+:where(label:has(> .ds-check, > .ds-switch)) { display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .ds-check { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
 .ds-switch { appearance: none; position: relative; width: 36px; height: 20px; margin: 0; border-radius: 20px; background: var(--input); cursor: pointer; transition: background-color var(--motion-fast) var(--ease-out); }
 .ds-switch::after { content: ""; position: absolute; inset: 2px auto 2px 2px; width: 16px; border-radius: 16px; background: var(--background); transition: transform var(--motion-fast) var(--ease-out); }
@@ -47,7 +52,7 @@ button.ds-row { width: 100%; cursor: pointer; }
 .ds-row > :first-child { min-width: 0; }
 .ds-row-main { flex: 1; min-width: 0; }
 .ds-row-title { font-weight: 600; }
-.ds-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: min(var(--radius-control), 10px); background: var(--secondary); color: var(--secondary-foreground); font-size: var(--size-xs); font-weight: 500; line-height: 1.5; white-space: nowrap; }
+.ds-badge { display: inline-flex; width: fit-content; align-items: center; padding: 2px 8px; border-radius: min(var(--radius-control), 10px); background: var(--secondary); color: var(--secondary-foreground); font-size: var(--size-xs); font-weight: 500; line-height: 1.5; white-space: nowrap; }
 .ds-badge-brand { background: var(--brand-subtle); color: var(--brand-text); }
 .ds-badge-success { background: var(--success-subtle); color: var(--success); }
 .ds-badge-warning { background: var(--warning-subtle); color: var(--warning); }
@@ -55,7 +60,7 @@ button.ds-row { width: 100%; cursor: pointer; }
 .ds-tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--border); overflow-x: auto; }
 .ds-tab { padding: 10px 0; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--muted-foreground); font: 500 var(--size-sm) / 1.4 var(--font-body); white-space: nowrap; text-decoration: none; cursor: pointer; }
 .ds-tab[aria-selected="true"], .ds-tab[aria-current="page"] { color: var(--foreground); border-bottom-color: var(--brand); }
-.ds-segment { display: inline-flex; padding: 2px; border-radius: var(--radius-control); background: var(--secondary); }
+.ds-segment { display: inline-flex; width: fit-content; max-width: 100%; box-sizing: border-box; overflow-x: auto; padding: 2px; border-radius: var(--radius-control); background: var(--secondary); }
 .ds-segment > * { height: calc(var(--control-md) - 4px); padding: 0 12px; border: 0; border-radius: max(0px, calc(var(--radius-control) - 2px)); background: none; color: var(--secondary-foreground); font: 500 var(--size-sm) / 1 var(--font-body); cursor: pointer; }
 .ds-segment > [aria-pressed="true"] { background: var(--background); color: var(--foreground); box-shadow: 0 0 0 1px var(--input); font-weight: 700; }
 .ds-table { width: 100%; border-collapse: collapse; font-size: var(--size-sm); }

@@ -439,3 +439,15 @@ test("고르지 않은 안에 남긴 의견도 1판으로 이어져 눌러 보�
   assert.match(f.label, new RegExp(STEEL.name));
   assert.equal(f.status, "open");
 });
+
+test("시안: 간격을 안 정한 조각도 붙지 않고, 조각의 스타일이 부품보다 우선한다", async () => {
+  const { frame } = await import("../studio/server.mjs");
+  const { root } = project();
+  session.propose(root, input(), html);
+  const out = frame(root, session.load(root), { target: "p:tofu", screen: "home", theme: "light" });
+  assert.match(out, /@layer ds, flow;/);
+  assert.match(out, /@layer flow\{\s*body>:not\(style\)~:not\(style\)\{margin-top:var\(--gap\)\}/);
+  const css = readFileSync(new URL("../assets/components.css", import.meta.url), "utf8");
+  for (const c of ["ds-badge", "ds-segment"]) assert.match(css, new RegExp(`\\.${c} \\{[^}]*width: fit-content`), `${c} 가 격자 안에서 늘어나지 않는다`);
+  assert.match(css, /\.ds-stack \{[^}]*gap: var\(--gap\)/);
+});
