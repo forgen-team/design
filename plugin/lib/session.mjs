@@ -145,8 +145,12 @@ export function choose(root, id) {
     const design = designAt(s, `p:${id}`);
     s.chosen = id;
     s.versions = [{ v: 1, at: new Date().toISOString(), why: `「${s.proposals.find((p) => p.id === id).name}」 안에서 시작`, design, screens: screenNames(s, `p:${id}`), changes: [], feedback: [] }];
-    // 안을 보며 남긴 의견은 고른 안의 것만 1판으로 이어진다
-    for (const f of s.feedback) if (f.target === `p:${id}`) f.target = "v:1";
+    // 안을 보며 남긴 의견은 모두 1판으로 이어진다. 다른 안의 것은 어느 안을 보고 한 말인지 적고, 자리는 1판과 맞지 않아 지운다
+    const names = s.versions[0].screens;
+    for (const f of s.feedback) {
+      if (f.target !== `p:${id}`) Object.assign(f, { label: `「${s.proposals.find((p) => `p:${p.id}` === f.target).name}」 안 · ${f.label}`, path: "", screen: names.includes(f.screen) ? f.screen : names[0] });
+      f.target = "v:1";
+    }
     copyScreens(root, `p:${id}`, "v:1", screenNames(s, `p:${id}`));
     event(s, "chosen", { id });
     return { v: 1 };
