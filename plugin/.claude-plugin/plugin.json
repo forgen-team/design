@@ -1,0 +1,9 @@
+{
+  "name": "design",
+  "version": "0.1.0",
+  "description": "제품 이야기를 듣고 그 제품에 어울리는 디자인 시스템(색·글꼴·모양·부품 규칙·말투·검사)을 시안으로 함께 다듬어 프로젝트에 넣는다",
+  "author": { "name": "forgen-team" },
+  "repository": "https://github.com/forgen-team/design",
+  "license": "Apache-2.0",
+  "keywords": ["design-system", "tailwind", "shadcn", "theme"]
+}

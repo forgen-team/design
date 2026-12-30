@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>시안</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/shell.css">
+</head>
+<body>
+<header>
+  <h1 id="product">시안</h1>
+  <nav id="screens" aria-label="화면"></nav>
+  <div class="tools">
+    <div class="seg" id="theme" role="group" aria-label="밝기"><button data-v="light">밝게</button><button data-v="dark">어둡게</button></div>
+    <div class="seg" id="width" role="group" aria-label="폭"><button data-v="wide">컴퓨터</button><button data-v="phone">폰</button></div>
+    <button id="pick" aria-pressed="false">짚어서 의견</button>
+  </div>
+</header>
+<main id="stage"></main>
+<aside id="side"></aside>
+<form id="note" hidden>
+  <p id="note-label"></p>
+  <textarea id="note-text" rows="3" aria-label="의견" required maxlength="2000"></textarea>
+  <div><button type="button" id="wider">넓게</button><button type="button" id="narrower">좁게</button><button type="button" id="note-cancel">닫기</button><button class="primary">의견 남기기</button></div>
+</form>
+<div id="toast" role="status"></div>
+<script src="/shell.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "$schema": "../identity.schema.json",
+  "presetBase": "reading",
+  "generatorVersion": "1.0.0",
+  "label": "문서·읽기형",
+  "accent": {
+    "hue": 255,
+    "chroma": "muted",
+    "scope": "minimal"
+  },
+  "contrast": "soft",
+  "density": "comfortable",
+  "type": {
+    "pair": "noto-serif-reading",
+    "hierarchy": "size"
+  },
+  "voice": "plain-friendly",
+  "shape": "subtle",
+  "surface": "line",
+  "depth": "flat",
+  "motion": "minimal",
+  "neutral": {
+    "tint": "tinted",
+    "hue": 80
+  }
+}

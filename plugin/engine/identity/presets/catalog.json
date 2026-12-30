@@ -1,0 +1,114 @@
+{
+  "$description": "기본 프리셋 카탈로그. 쓰는 쪽은 맥락 태그로 4개를 거른다. 태그 값: work = 업무 종류, info = 정보량, session = 쓰는 방식",
+  "tags": {
+    "work": [
+      "ops-dev",
+      "knowledge",
+      "writing",
+      "admin",
+      "consumer"
+    ],
+    "info": [
+      "dense",
+      "medium",
+      "sparse"
+    ],
+    "session": [
+      "long-reading",
+      "judging",
+      "quick-action"
+    ]
+  },
+  "presets": {
+    "calm-work": {
+      "summary": "차분한 업무형. 가는 선, 2px 모서리, 절제된 남청 강조, 선택 범위까지 강조색",
+      "tags": {
+        "work": [
+          "admin",
+          "knowledge"
+        ],
+        "info": [
+          "medium"
+        ],
+        "session": [
+          "quick-action",
+          "judging"
+        ]
+      },
+      "fits": "팀 관리 화면, 설정이 많은 백오피스, 사내 도구",
+      "notFits": "긴 글 읽기, 강한 개성이 필요한 제품"
+    },
+    "dense-tool": {
+      "summary": "고밀도 도구형. compact, 직각, IBM Plex, 녹색 강조. 한 화면에 많이 담는다",
+      "tags": {
+        "work": [
+          "ops-dev"
+        ],
+        "info": [
+          "dense"
+        ],
+        "session": [
+          "quick-action",
+          "judging"
+        ]
+      },
+      "fits": "운영 콘솔, 로그·지표 화면, 개발 도구",
+      "notFits": "처음 쓰는 사람이 많은 서비스, 읽기 위주 화면"
+    },
+    "reading": {
+      "summary": "문서·읽기형. 여유 밀도, 본문 세리프(Noto Serif KR), 낮은 대비 단계, 크기로 위계",
+      "tags": {
+        "work": [
+          "writing",
+          "knowledge"
+        ],
+        "info": [
+          "sparse",
+          "medium"
+        ],
+        "session": [
+          "long-reading"
+        ]
+      },
+      "fits": "문서·강의·원고·피드 읽기",
+      "notFits": "표가 많은 운영 화면, 빠른 조작"
+    },
+    "high-contrast": {
+      "summary": "선명한 대비형. high 대비, 굵은 선, 청록 단색 강조, 고정폭 숫자",
+      "tags": {
+        "work": [
+          "ops-dev",
+          "admin"
+        ],
+        "info": [
+          "dense",
+          "medium"
+        ],
+        "session": [
+          "quick-action",
+          "judging"
+        ]
+      },
+      "fits": "밝은 곳·저시력 사용자를 고려해야 하는 도구, 상태 감시",
+      "notFits": "부드러운 인상이 필요한 제품"
+    },
+    "soft-consumer": {
+      "summary": "부드러운 소비자형. 둥근 모서리, 면 구분, 장밋빛 강조, 따뜻한 중립",
+      "tags": {
+        "work": [
+          "consumer",
+          "writing"
+        ],
+        "info": [
+          "sparse"
+        ],
+        "session": [
+          "quick-action",
+          "long-reading"
+        ]
+      },
+      "fits": "개인 기록·습관·커뮤니티 앱",
+      "notFits": "정보가 빽빽한 업무 도구"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "../identity.schema.json",
+  "presetBase": "high-contrast",
+  "generatorVersion": "1.0.0",
+  "label": "선명한 대비형",
+  "accent": {
+    "hue": 190,
+    "chroma": "vivid",
+    "scope": "standard"
+  },
+  "contrast": "high",
+  "density": "default",
+  "type": {
+    "pair": "pretendard-plex-mono",
+    "hierarchy": "weight"
+  },
+  "voice": "terse-pro",
+  "shape": "square",
+  "surface": "mixed",
+  "depth": "flat",
+  "motion": "minimal",
+  "neutral": {
+    "tint": "none",
+    "hue": "accent"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "forgen-design",
+  "private": true,
+  "description": "제품에 어울리는 디자인 시스템을 시안으로 함께 정하고 프로젝트에 넣어 주는 Claude Code 플러그인",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"plugin/test/*.test.mjs\""
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

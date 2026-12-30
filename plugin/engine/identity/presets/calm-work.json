@@ -1,0 +1,26 @@
+{
+  "$schema": "../identity.schema.json",
+  "presetBase": "calm-work",
+  "generatorVersion": "1.0.0",
+  "label": "차분한 업무형",
+  "accent": {
+    "hue": 232,
+    "chroma": "muted",
+    "scope": "standard"
+  },
+  "contrast": "standard",
+  "density": "default",
+  "type": {
+    "pair": "pretendard",
+    "hierarchy": "weight"
+  },
+  "voice": "clear-formal",
+  "shape": "subtle",
+  "surface": "line",
+  "depth": "subtle",
+  "motion": "standard",
+  "neutral": {
+    "tint": "faint",
+    "hue": "accent"
+  }
+}

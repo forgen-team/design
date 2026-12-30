@@ -1,0 +1,26 @@
+{
+  "$schema": "../identity.schema.json",
+  "presetBase": "dense-tool",
+  "generatorVersion": "1.0.0",
+  "label": "고밀도 도구형",
+  "accent": {
+    "hue": 150,
+    "chroma": "balanced",
+    "scope": "minimal"
+  },
+  "contrast": "standard",
+  "density": "compact",
+  "type": {
+    "pair": "plex-kr",
+    "hierarchy": "weight"
+  },
+  "voice": "terse-pro",
+  "shape": "square",
+  "surface": "line",
+  "depth": "flat",
+  "motion": "minimal",
+  "neutral": {
+    "tint": "none",
+    "hue": "accent"
+  }
+}

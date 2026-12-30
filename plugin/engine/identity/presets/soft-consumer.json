@@ -1,0 +1,26 @@
+{
+  "$schema": "../identity.schema.json",
+  "presetBase": "soft-consumer",
+  "generatorVersion": "1.0.0",
+  "label": "부드러운 소비자형",
+  "accent": {
+    "hue": 350,
+    "chroma": "balanced",
+    "scope": "standard"
+  },
+  "contrast": "standard",
+  "density": "comfortable",
+  "type": {
+    "pair": "pretendard",
+    "hierarchy": "size"
+  },
+  "voice": "warm-support",
+  "shape": "rounded",
+  "surface": "fill",
+  "depth": "subtle",
+  "motion": "standard",
+  "neutral": {
+    "tint": "tinted",
+    "hue": "accent"
+  }
+}

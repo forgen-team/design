@@ -1,0 +1,14 @@
+{
+  "name": "forgen-design",
+  "description": "제품에 어울리는 디자인 시스템을 정하고, 프로젝트에 넣고, 지키는 Claude Code 플러그인",
+  "owner": {
+    "name": "forgen-team"
+  },
+  "plugins": [
+    {
+      "name": "design",
+      "source": "./plugin",
+      "description": "제품에 어울리는 디자인 시스템을 시안으로 함께 다듬어 프로젝트에 넣는다"
+    }
+  ]
+}

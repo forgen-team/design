@@ -1,0 +1,272 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/forgen-team/design/main/plugin/engine/identity/identity.schema.json",
+  "title": "identity.json",
+  "description": "정체성 입력값. 파생 토큰은 저장하지 않는다. 범위 밖 값은 생성기가 가장 가까운 허용값으로 투영한다.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "presetBase": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "generatorVersion": {
+      "type": "string"
+    },
+    "label": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "accent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hue": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 360
+        },
+        "hex": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "chroma": {
+          "enum": [
+            "muted",
+            "balanced",
+            "vivid"
+          ]
+        },
+        "scope": {
+          "enum": [
+            "minimal",
+            "standard"
+          ]
+        },
+        "pin": {
+          "description": "브랜드 색 고정. 하나만 주면 라이트·다크가 같은 색을, 둘을 주면 각각 이 색을 그대로 쓴다(대비가 모자라면 명도만 고친다)",
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "light",
+                "dark"
+              ],
+              "properties": {
+                "light": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                },
+                "dark": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "contrast": {
+      "enum": [
+        "soft",
+        "standard",
+        "high"
+      ]
+    },
+    "density": {
+      "enum": [
+        "compact",
+        "default",
+        "comfortable"
+      ]
+    },
+    "type": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pair": {
+          "enum": [
+            "pretendard",
+            "pretendard-plex-mono",
+            "plex-kr",
+            "noto-serif-reading",
+            "gothic-a1",
+            "gowun-batang",
+            "hahmlet",
+            "jua",
+            "do-hyeon",
+            "gowun-dodum",
+            "atkinson",
+            "archivo-jetbrains",
+            "source-serif-hanken",
+            "bricolage-public",
+            "schibsted"
+          ]
+        },
+        "hierarchy": {
+          "enum": [
+            "weight",
+            "size",
+            "display",
+            "statement"
+          ]
+        }
+      }
+    },
+    "voice": {
+      "enum": [
+        "plain-friendly",
+        "clear-formal",
+        "terse-pro",
+        "warm-support"
+      ]
+    },
+    "shape": {
+      "enum": [
+        "square",
+        "subtle",
+        "rounded",
+        "soft",
+        "pill"
+      ]
+    },
+    "surface": {
+      "enum": [
+        "line",
+        "mixed",
+        "fill",
+        "rule"
+      ]
+    },
+    "depth": {
+      "enum": [
+        "flat",
+        "subtle",
+        "raised"
+      ]
+    },
+    "motion": {
+      "enum": [
+        "minimal",
+        "standard"
+      ]
+    },
+    "neutral": {
+      "oneOf": [
+        {
+          "const": "auto"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tint": {
+              "enum": [
+                "none",
+                "faint",
+                "tinted",
+                "paper"
+              ]
+            },
+            "hue": {
+              "oneOf": [
+                {
+                  "const": "accent"
+                },
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 360
+                }
+              ]
+            },
+            "pin": {
+              "description": "바탕 고정 — 시안의 바탕·패널·글자·보조 글자·선 색을 그대로 쓴다",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "light",
+                "dark"
+              ],
+              "properties": {
+                "light": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "bg",
+                    "text"
+                  ],
+                  "properties": {
+                    "bg": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "subtle": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "text": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "textSecondary": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "border": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    }
+                  }
+                },
+                "dark": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "bg",
+                    "text"
+                  ],
+                  "properties": {
+                    "bg": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "subtle": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "text": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "textSecondary": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "border": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
