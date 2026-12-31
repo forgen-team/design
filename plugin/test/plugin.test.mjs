@@ -3,13 +3,14 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname, relative } from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFile, execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { request } from "node:http";
+import { createServer, request } from "node:http";
 import { TERMS, SITUATIONS } from "../lib/terms.mjs";
 import { recommend } from "../lib/recommend.mjs";
 import { build, contrastFails, diff, patchIdentity } from "../lib/system.mjs";
 import { starts } from "../lib/start.mjs";
+import { nameOf } from "../lib/words.mjs";
 import { aiLook, differences } from "../lib/look.mjs";
 import { detect } from "../lib/detect.mjs";
 import * as session from "../lib/session.mjs";
@@ -90,6 +91,11 @@ test("용어·상황: 92개, 가리키는 id 가 모두 있고, 제품 종류에
 test("설정 조합 전부와 글꼴 짝 전부: 화면에서 겹치는 글자·바탕이 읽힌다", () => {
   for (const [i, r] of coveringArray().entries()) assert.deepEqual(contrastFails(build({ identity: toIdentity(r, i) })), [], JSON.stringify(r));
   for (const pair of Object.keys(TYPE_PAIRS)) assert.ok(build({ identity: { type: { pair } } }).static["title-weight"]);
+});
+
+test("바뀐 것: 모든 값에 사람이 읽을 이름이 있다", () => {
+  const b = build({});
+  for (const part of ["light", "dark", "static"]) for (const k of Object.keys(b[part])) assert.notEqual(nameOf(`${part}.${k}`, "tweaks").replace(/( 색)?\(.*\)$/, ""), k);
 });
 
 test("AI 룩: shadcn 기본·크림+명조+주황·보라는 막고, 브랜드 색이면 알리기만 한다", () => {
@@ -426,6 +432,19 @@ test("부품: 탭바와 메뉴는 링크로 쓰든 단추로 쓰든 같은 모�
   for (const c of ["ds-nav", "ds-tabbar"]) { assert.doesNotMatch(css, new RegExp(`\\.${c} a\\b`)); assert.match(css, new RegExp(`\\.${c} > :is\\(a, button\\) \\{[^}]*border: 0;[^}]*font:`)); }
 });
 
+test("시안: 저장하다 꺼져도 없는 화면을 가리키는 기록이 남지 않는다", () => {
+  const { root } = project();
+  assert.throws(() => session.propose(root, input(), (p) => { const h = html(p); return { toString() { throw new Error(h && "꺼짐"); } }; }));
+  assert.equal(session.load(root), null);
+  session.propose(root, input(), html);
+  assert.throws(() => session.addFeedback(root, { target: "p:tofu:x", note: "가" }), /올바르지 않음/);
+});
+
+test("부품: 가로로만 넘기는 줄에는 세로 스크롤 막대가 생기지 않는다", () => {
+  const css = readFileSync(join(here, "../assets/components.css"), "utf8");
+  for (const c of ["ds-tabs", "ds-segment"]) assert.match(css, new RegExp(`\\.${c} \\{[^}]*overflow: auto hidden;`));
+});
+
 test("고르지 않은 안에 남긴 의견도 1판으로 이어져 눌러 보고 처리할 수 있다", () => {
   const { root } = project();
   session.propose(root, input({ screens: undefined, proposals: [{ ...TOFU, screens: { home: "a" } }, { ...STEEL, screens: { home: "a", list: "b" } }] }), html);
@@ -450,4 +469,40 @@ test("시안: 간격을 안 정한 조각도 붙지 않고, 조각의 스타일�
   const css = readFileSync(new URL("../assets/components.css", import.meta.url), "utf8");
   for (const c of ["ds-badge", "ds-segment"]) assert.match(css, new RegExp(`\\.${c} \\{[^}]*width: fit-content`), `${c} 가 격자 안에서 늘어나지 않는다`);
   assert.match(css, /\.ds-stack \{[^}]*gap: var\(--gap\)/);
+});
+
+test("웹에서 받기: 정한 디자인만 받고, 하던 시안은 덮지 않으며, 받은 뒤 바로 넣을 수 있다", async () => {
+  const web = mkdtempSync(join(tmpdir(), "design-web-"));
+  session.propose(web, input(), html);
+  session.choose(web, "tofu");
+  const { root } = project();
+  assert.throws(() => session.unpack(root, session.pack(web)), /아직 정하지 않은/);
+  session.update(web, (s) => { s.approved = 1; });
+  const server = createServer((req, res) => { const ok = req.headers.authorization === "Bearer good"; res.writeHead(ok ? 200 : 401); res.end(ok ? JSON.stringify(session.pack(web)) : "{}"); });
+  await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
+  const run = (...a) => new Promise((ok) => execFile("node", [join(here, "../cli.mjs"), ...a, "--cwd", root], (e, out, err) => ok({ code: e?.code ?? 0, out, err })));
+  const url = `http://127.0.0.1:${server.address().port}/x`;
+  try {
+    assert.match((await run("pull", url, "--code", "bad")).err, /코드가 틀렸거나/);
+    assert.match((await run("pull", "http://example.com/x", "--code", "good")).err, /https/);
+    assert.deepEqual(JSON.parse((await run("pull", url, "--code", "good")).out), { name: "콩마루", v: 1 });
+    assert.match((await run("pull", url, "--code", "good")).err, /--force/);
+    assert.equal((await run("pull", url, "--code", "good", "--force")).code, 0);
+    assert.equal((await run("apply")).code, 0);
+    assert.ok(existsSync(join(root, "design/theme.css")));
+  } finally { server.close(); }
+});
+
+test("웹에서 받기: 이름으로 폴더 밖에 쓰려는 파일은 막고 아무것도 쓰지 않는다", () => {
+  const web = mkdtempSync(join(tmpdir(), "design-web-"));
+  session.propose(web, input(), html);
+  session.choose(web, "tofu");
+  session.update(web, (s) => { s.approved = 1; });
+  for (const spoil of [(b) => { b.session.versions[0].screens = ["../../x"]; b.screens["v:1"]["../../x"] = "x"; }, (b) => { b.session.versions[0].v = "../1"; b.session.approved = "../1"; }, (b) => { b.session.proposals[0].id = "../p"; }, (b) => { delete b.screens["v:1"]; }]) {
+    const b = session.pack(web);
+    spoil(b);
+    const { root } = project();
+    assert.throws(() => session.unpack(root, b));
+    assert.equal(existsSync(join(root, "design")), false);
+  }
 });

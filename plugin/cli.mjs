@@ -27,6 +27,7 @@ const HELP = `design — 제품에 어울리는 디자인을 정하고, 프로�
   revise <고침.json>        의견을 반영해 새 판 만들기
   revert <판>               그 판으로 되돌리기
   reopen <화면.json>        정해 둔 디자인을 다시 다듬기
+  pull <주소> --code <코드> [--force]   웹에서 정한 디자인을 이 프로젝트로 받기
   apply [--install]         프로젝트에 넣기(--install 은 글꼴 패키지까지)
   unapply [--force]         넣은 것 되돌리기(--force 는 그 뒤에 고친 CSS 까지)
   check [파일…]             어긋난 곳 찾기
@@ -34,7 +35,7 @@ const HELP = `design — 제품에 어울리는 디자인을 정하고, 프로�
 
 프로젝트 폴더에서 돌린다. 다른 곳에서 돌릴 때는 --cwd <프로젝트 폴더>`;
 
-const VALUE_FLAGS = ["--port", "--after", "--cwd", "--kind"];
+const VALUE_FLAGS = ["--port", "--after", "--cwd", "--kind", "--code"];
 const [cmd, ...rest] = process.argv.slice(2);
 const flag = (n) => { const i = rest.indexOf(`--${n}`); return i < 0 ? undefined : rest[i + 1]; };
 const args = rest.filter((a, i) => !a.startsWith("--") && !VALUE_FLAGS.includes(rest[i - 1]));
@@ -93,6 +94,14 @@ const COMMANDS = {
     const i = input(args[0]);
     session.reopen(root(), readJson(join(root(), "design/design.json")), i.data.screens, i.screen);
     out({ v: 1 });
+  },
+  async pull() {
+    const url = new URL(must(args[0], "받을 주소를 적어 주세요"));
+    must(url.protocol === "https:" || ["127.0.0.1", "localhost"].includes(url.hostname), "https 주소만 받아요");
+    const res = await fetch(url, { headers: { authorization: `Bearer ${must(flag("code"), "--code 로 코드를 적어 주세요")}` }, redirect: "error", signal: AbortSignal.timeout(30_000) });
+    must(res.status !== 401, "코드가 틀렸거나 시간이 지났어요. 웹에서 새로 만들어 주세요");
+    must(res.ok, `디자인을 받지 못했어요(${res.status})`);
+    out(session.unpack(root(), await res.json(), { force: rest.includes("--force") }));
   },
   apply() {
     const project = detect(cwd);
