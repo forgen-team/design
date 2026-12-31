@@ -120,9 +120,9 @@ export function propose(root, input, readScreen) {
     return [p.id, readScreens(list, readScreen)];
   }));
   const session = { product: input.product, proposals: input.proposals.map((p) => ({ ...p, screens: Object.keys(screens[p.id]) })), chosen: null, versions: [], feedback: [], events: [], approved: null };
-  mkdirSync(studioDir(root), { recursive: true });
-  save(root, session);
+  // 기록을 맨 나중에 쓴다. 도중에 꺼져도 없는 화면을 가리키는 기록이 남지 않게
   for (const [id, s] of Object.entries(screens)) writeScreens(root, `p:${id}`, s);
+  save(root, session);
   return { ok: true, ...review, proposals: session.proposals.map((p) => p.id) };
 }
 
@@ -131,8 +131,8 @@ export function reopen(root, design, list, readScreen) {
   const screens = readScreens(list, readScreen);
   need(Object.keys(screens).length, "보여 줄 화면이 없어요(screens)");
   const session = { product: design.product, proposals: [], chosen: null, versions: [{ v: 1, at: new Date().toISOString(), why: "지금 디자인", design, screens: Object.keys(screens), changes: [], feedback: [] }], feedback: [], events: [], approved: null };
-  save(root, session);
   writeScreens(root, "v:1", screens);
+  save(root, session);
   return session;
 }
 
@@ -161,6 +161,7 @@ export function addFeedback(root, f) {
   return update(root, (s) => {
     need(s, "시안이 아직 없어요");
     need(typeof f.note === "string" && f.note.trim() && f.note.length <= 2000, "의견을 적어 주세요");
+    need(/^[pv]:[a-z0-9-]+$/.test(f.target ?? ""), "어느 안·판의 의견인지 올바르지 않음");
     designAt(s, f.target);
     const row = { id: `f${s.feedback.reduce((m, x) => Math.max(m, Number(x.id.slice(1))), 0) + 1}`, target: f.target, screen: String(f.screen ?? ""), path: String(f.path ?? "").slice(0, 4000), label: String(f.label ?? "화면 전체").slice(0, 80), note: f.note.trim(), at: new Date().toISOString(), status: "open" };
     s.feedback.push(row);
@@ -216,4 +217,28 @@ export function revert(root, n) {
     event(s, "reverted", { to: to.v, v });
     return { v };
   });
+}
+
+/** 시안 기록과 화면을 한 덩어리로(다른 컴퓨터로 옮길 때) */
+export function pack(root) {
+  const session = load(root);
+  need(session, "시안이 아직 없어요");
+  const targets = [...session.proposals.map((p) => `p:${p.id}`), ...session.versions.map((v) => `v:${v.v}`)];
+  return { format: 1, session, screens: Object.fromEntries(targets.map((t) => [t, Object.fromEntries(screenNames(session, t).map((n) => [n, screenHtml(root, t, n)]))])) };
+}
+
+/** pack 을 풀어 놓는다. 밖에서 온 것이라 모두 확인한 뒤에 쓴다 */
+export function unpack(root, bundle, { force = false } = {}) {
+  need(bundle?.format === 1 && bundle.session?.product && Array.isArray(bundle.session.proposals) && Array.isArray(bundle.session.versions) && Array.isArray(bundle.session.feedback) && Array.isArray(bundle.session.events), "디자인 파일이 아니에요");
+  const { session } = bundle;
+  need(session.versions.length && session.approved === current(session).v, "아직 정하지 않은 디자인이에요. 웹에서 [정하기]를 먼저 눌러 주세요");
+  need(force || !existsSync(file(root)), "이 프로젝트에 하던 시안이 있어요. 바꿔 넣으려면 --force 를 붙여 주세요");
+  const targets = [...session.proposals.map((p) => { need(ID.test(p.id ?? ""), "안 id 가 올바르지 않음"); return `p:${p.id}`; }), ...session.versions.map((v) => { need(Number.isInteger(v.v) && v.v > 0, "판 번호가 올바르지 않음"); return `v:${v.v}`; })];
+  for (const t of targets) {
+    build(designAt(session, t));
+    for (const n of screenNames(session, t)) need(SCREEN.test(n) && typeof bundle.screens?.[t]?.[n] === "string", `화면이 빠졌거나 이름이 올바르지 않음: ${n}`);
+  }
+  for (const t of targets) writeScreens(root, t, Object.fromEntries(screenNames(session, t).map((n) => [n, bundle.screens[t][n]])));
+  save(root, session);
+  return { name: session.product.name, v: session.approved };
 }

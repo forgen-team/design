@@ -11,14 +11,15 @@ import { fontLoad, PAIR_INFO } from "../lib/fonts.mjs";
 const here = dirname(fileURLToPath(import.meta.url));
 const asset = (f) => readFileSync(join(here, f), "utf8");
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const FRAME_CSP = "default-src 'none'; script-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; frame-ancestors 'self'";
+export const FRAME_CSP = "default-src 'none'; script-src 'self'; style-src 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: https:; frame-ancestors 'self'";
 
-export function frame(root, session, { target, screen, theme }) {
+/** inspect·font 는 다른 서버가 이 화면을 낼 때 주소를 바꾸는 자리 */
+export function frame(root, session, { target, screen, theme }, { inspect = "/inspect.js", font = (u) => u } = {}) {
   const b = build(designAt(session, target));
   const mode = theme === "dark" ? "dark" : "light";
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>${esc(screen)}</title>
-${fontLoad(b.identity.type.pair).web.map((u) => `<link rel="stylesheet" href="${esc(u)}">`).join("\n")}
+${fontLoad(b.identity.type.pair).web.map((u) => `<link rel="stylesheet" href="${esc(font(u))}">`).join("\n")}
 <style>:root{color-scheme:${mode};${varsCss(b[mode], "")}${varsCss(b.static, "")}}
 *,::before,::after{box-sizing:border-box}
 html{min-height:100%;background:var(--background);scrollbar-width:thin}
@@ -35,7 +36,7 @@ body>:not(style)~.ds-heading{margin-top:var(--section-gap)}
 body>.ds-meta+:is(.ds-title,.ds-display),body>:is(.ds-title,.ds-display,.ds-heading)+:is(.ds-body,.ds-meta){margin-top:calc(var(--gap) / 2)}
 }</style></head><body>
 ${screenHtml(root, target, screen)}
-<script src="/inspect.js"></script></body></html>`;
+<script src="${esc(inspect)}"></script></body></html>`;
 }
 
 export function state(root) {
@@ -57,7 +58,7 @@ export function state(root) {
   };
 }
 
-const POST = {
+export const POST = {
   "/choose": (root, b) => choose(root, String(b.id)),
   "/feedback": (root, b) => addFeedback(root, b),
   "/feedback/remove": (root, b) => update(root, (s) => { s.feedback = s.feedback.filter((f) => !(f.id === b.id && f.status === "open")); return {}; }),
